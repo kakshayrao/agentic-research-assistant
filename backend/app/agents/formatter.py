@@ -80,7 +80,8 @@ async def format_complete_paper(
             seen_sources.add(source_name)
     
     sources_formatted = "\n".join([
-        f"- {s['source']} ({s.get('type', 'Source')}). Accessed {s.get('accessed_date', 'N/A').split('T')[0]}"
+        f"- {s['source']} ({s.get('type', 'Source')})"
+        + (f". Accessed {s.get('accessed_date', '').split('T')[0]}" if s.get('accessed_date') else "")
         for s in source_list[:5]
     ]) if source_list else "- Research synthesis from multiple sources"
     
@@ -307,6 +308,9 @@ def _validate_and_expand_paper(paper: str, topic: str) -> str:
     if current_section["content"]:
         sections.append(current_section)
     
+    # Normalize topic text for readable fallback phrasing
+    clean_topic = topic.replace("Research Report:", "").strip()
+
     # Validate and expand weak sections
     expanded_lines = []
     for section in sections:
@@ -323,10 +327,16 @@ def _validate_and_expand_paper(paper: str, topic: str) -> str:
             "Recent developments show" in section_text or
             section_text.endswith("...")
         )
+
+        section_title = section["title"].replace('##', '').replace('###', '').strip().lower()
+        skip_expansion = (
+            section_title.startswith("references")
+            or section_title.startswith("keywords")
+            or section_title.startswith("abstract")
+        )
         
-        if is_weak and word_count < 250:
+        if is_weak and word_count < 250 and not skip_expansion:
             # Expand with placeholder content for weak sections
-            section_title = section["title"].replace('##', '').replace('###', '').strip()
             expansion = f"""
 [Content expanded due to insufficient detail in original]
 
@@ -334,7 +344,7 @@ def _validate_and_expand_paper(paper: str, topic: str) -> str:
 
 Further context and development of this topic includes multiple related concepts, 
 practical applications, and ongoing research directions that contribute to comprehensive 
-understanding of {topic.lower()}.
+understanding of {clean_topic.lower()}.
 """
             expanded_lines.append(expansion)
         else:

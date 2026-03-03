@@ -295,6 +295,8 @@ async def orchestrate_research(topic: str, job_id: Optional[str] = None) -> Rese
                     "source": search_result.get("source", "Unknown") if isinstance(search_result, dict) else "Search Result",
                     "url": search_result.get("url", "") if isinstance(search_result, dict) else "",
                     "type": search_result.get("type", "") if isinstance(search_result, dict) else "",
+                    "accessed_date": search_result.get("accessed_date", "") if isinstance(search_result, dict) else "",
+                    "is_placeholder": search_result.get("is_placeholder", False) if isinstance(search_result, dict) else False,
                 }
                 sources[section] = source_info
 
